@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="styleOne.css">
+<title>Игра на реакцию</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+  }
+  #gameArea {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    border: 2px solid #000;
+    margin-top: 20px;
+  }
+  #btn {
+    position: absolute;
+    display: none;
+    padding: 15px 25px;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h2>Игра на скорость реакции</h2>
+<p>Время: <span id="time">30</span> сек</p>
+
+<button onclick="startGame()">Старт</button>
+<button onclick="resetGame()">Сброс</button>
+
+<div id="gameArea">
+  <button id="btn">ЖМИ!</button>
+</div>
+
+<p id="result"></p>
+
+<script>
+let timeLeft = 30;
+let timer;
+let startTime;
+let clicks = 0;
+let totalReaction = 0;
+
+const btn = document.getElementById("btn");
+const gameArea = document.getElementById("gameArea");
+
+btn.onclick = () => {
+  const reaction = Date.now() - startTime;
+  totalReaction += reaction;
+  clicks++;
+  btn.style.display = "none";
+  showButton();
+};
+
+function showButton() {
+  const delay = Math.random() * 4000 + 1000;
+
+  setTimeout(() => {
+    const x = Math.random() * (gameArea.clientWidth - 80);
+    const y = Math.random() * (gameArea.clientHeight - 40);
+    btn.style.left = x + "px";
+    btn.style.top = y + "px";
+    btn.style.display = "block";
+    startTime = Date.now();
+  }, delay);
+}
+
+function startGame() {
+  resetGame();
+  showButton();
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("time").textContent = timeLeft;
+    if (timeLeft === 0) endGame();
+  }, 1000);
+}
+
+function endGame() {
+  clearInterval(timer);
+  btn.style.display = "none";
+  const avg = clicks ? Math.round(totalReaction / clicks) : 0;
+  document.getElementById("result").textContent =
+    `Нажатий: ${clicks}, Средняя реакция: ${avg} мс`;
+}
+
+function resetGame() {
+  clearInterval(timer);
+  timeLeft = 30;
+  clicks = 0;
+  totalReaction = 0;
+  document.getElementById("time").textContent = 30;
+  document.getElementById("result").textContent = "";
+  btn.style.display = "none";
+}
+</script>
+
+</body>
+</html>

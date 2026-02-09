@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="styleThree.css">
+<title>Лабиринт</title>
+<style>
+  .maze {
+    display: grid;
+    grid-template-columns: repeat(5, 60px);
+  }
+  .cell {
+    width: 60px;
+    height: 60px;
+    border: 1px solid #000;
+  }
+  .wall { background: black; }
+  .player { background: blue; }
+  .exit { background: green; }
+</style>
+</head>
+<body>
+
+<h2>Лабиринт</h2>
+<p>Время: <span id="time">0</span> сек</p>
+
+<div class="maze" id="maze"></div>
+<button onclick="reset()">Перезапуск</button>
+
+<script>
+const mazeMap = [
+  0,1,0,0,0,
+  0,1,0,1,0,
+  0,0,0,1,0,
+  1,1,0,0,0,
+  0,0,0,1,2
+];
+
+let player = 0;
+let time = 0;
+let timer;
+
+function draw() {
+  const maze = document.getElementById("maze");
+  maze.innerHTML = "";
+  mazeMap.forEach((cell, i) => {
+    const div = document.createElement("div");
+    div.className = "cell";
+    if (cell === 1) div.classList.add("wall");
+    if (cell === 2) div.classList.add("exit");
+    if (i === player) div.classList.add("player");
+    maze.appendChild(div);
+  });
+}
+
+document.addEventListener("keydown", e => {
+  let move = {ArrowUp:-5, ArrowDown:5, ArrowLeft:-1, ArrowRight:1}[e.key];
+  const next = player + move;
+  if (mazeMap[next] !== 1 && mazeMap[next] !== undefined) {
+    player = next;
+    if (mazeMap[player] === 2) {
+      alert("Вы победили!");
+      clearInterval(timer);
+    }
+    draw();
+  }
+});
+
+function reset() {
+  player = 0;
+  time = 0;
+  document.getElementById("time").textContent = 0;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    time++;
+    document.getElementById("time").textContent = time;
+  }, 1000);
+  draw();
+}
+
+reset();
+</script>
+
+</body>
+</html>
